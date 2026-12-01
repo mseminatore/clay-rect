@@ -7,25 +7,29 @@ import("rectangle")
 import("stdlib/test")
 
 Test describe("Rectangle") {
-    Test it("initializes its position and dimensions") {
-        rectangle = Rectangle new(10, 20, 30, 40)
+    Test describe("new") {
+        Test it("initializes its position and dimensions") {
+            rectangle = Rectangle new(10, 20, 30, 40)
 
-        Test assertEqual(rectangle x, 10)
-        Test assertEqual(rectangle y, 20)
-        Test assertEqual(rectangle width, 30)
-        Test assertEqual(rectangle height, 40)
+            Test assertEqual(rectangle x, 10)
+            Test assertEqual(rectangle y, 20)
+            Test assertEqual(rectangle width, 30)
+            Test assertEqual(rectangle height, 40)
+        }
     }
 
-    Test it("calculates its area") {
-        rectangle = Rectangle new(0, 0, 7, 5)
+    Test describe("synthesized properties") {
+        Test it("calculates its area") {
+            rectangle = Rectangle new(0, 0, 7, 5)
 
-        Test assertEqual(rectangle area, 35)
-    }
+            Test assertEqual(rectangle area, 35)
+        }
 
-    Test it("calculates its perimeter") {
-        rectangle = Rectangle new(0, 0, 7, 5)
+        Test it("calculates its perimeter") {
+            rectangle = Rectangle new(0, 0, 7, 5)
 
-        Test assertEqual(rectangle perimeter, 24)
+            Test assertEqual(rectangle perimeter, 24)
+        }
     }
 
     Test describe("move") {
@@ -131,6 +135,235 @@ Test describe("Rectangle") {
         }
     }
 
+    Test describe("isEmpty") {
+        Test it("returns false for a rectangle with positive area") {
+            Test assertFalse(Rectangle new(0, 0, 10, 20) isEmpty)
+        }
+
+        Test it("returns true when width is zero") {
+            Test assertTrue(Rectangle new(0, 0, 0, 10) isEmpty)
+        }
+
+        Test it("returns true when height is zero") {
+            Test assertTrue(Rectangle new(0, 0, 10, 0) isEmpty)
+        }
+
+        Test it("returns true when width or height is negative") {
+            Test assertTrue(Rectangle new(0, 0, -1, 10) isEmpty)
+            Test assertTrue(Rectangle new(0, 0, 10, -1) isEmpty)
+        }
+    }
+    
+    Test describe("center") {
+        Test it("returns the coordinates of the center as [centerX, centerY]") {
+            rectangle = Rectangle new(10, 20, 30, 40)
+
+            Test assertEqual(rectangle center, [25, 40])
+        }
+    }
+
+    Test describe("centerX and centerY") {
+        Test it("returns the center of a rectangle at the origin") {
+            rectangle = Rectangle new(0, 0, 10, 20)
+
+            Test assertEqual(rectangle centerX, 5)
+            Test assertEqual(rectangle centerY, 10)
+        }
+
+        Test it("returns the center of an offset rectangle") {
+            rectangle = Rectangle new(10, 20, 30, 40)
+
+            Test assertEqual(rectangle centerX, 25)
+            Test assertEqual(rectangle centerY, 40)
+        }
+    }
+
+    Test describe("inflate") {
+        Test it("expands the rectangle on all sides") {
+            rectangle = Rectangle new(10, 20, 30, 40)
+
+            rectangle inflate(5, 5)
+
+            Test assertEqual(rectangle x, 5)
+            Test assertEqual(rectangle y, 15)
+            Test assertEqual(rectangle width, 40)
+            Test assertEqual(rectangle height, 50)
+        }
+
+        Test it("shrinks the rectangle when given negative values") {
+            rectangle = Rectangle new(10, 20, 30, 40)
+
+            rectangle inflate(-5, -5)
+
+            Test assertEqual(rectangle x, 15)
+            Test assertEqual(rectangle y, 25)
+            Test assertEqual(rectangle width, 20)
+            Test assertEqual(rectangle height, 30)
+        }
+
+        Test it("returns self for chaining") {
+            rectangle = Rectangle new(0, 0, 10, 10)
+
+            Test assertEqual(rectangle inflate(1, 1), rectangle)
+        }
+
+        Test it("raises an error if arguments are not numbers") {
+            rectangle = Rectangle new(0, 0, 10, 10)
+
+            Test assertRaises({ rectangle inflate("a", 5) })
+            Test assertRaises({ rectangle inflate(5, "b") })
+        }
+    }
+
+    Test describe("scale") {
+        Test it("doubles width and height") {
+            rectangle = Rectangle new(10, 20, 30, 40)
+
+            rectangle scale(2)
+
+            Test assertEqual(rectangle x, 10)
+            Test assertEqual(rectangle y, 20)
+            Test assertEqual(rectangle width, 60)
+            Test assertEqual(rectangle height, 80)
+        }
+
+        Test it("halves width and height") {
+            rectangle = Rectangle new(10, 20, 30, 40)
+
+            rectangle scale(0.5)
+
+            Test assertEqual(rectangle width, 15)
+            Test assertEqual(rectangle height, 20)
+        }
+
+        Test it("returns self for chaining") {
+            rectangle = Rectangle new(0, 0, 10, 10)
+
+            Test assertEqual(rectangle scale(1), rectangle)
+        }
+
+        Test it("raises an error if argument is not a number") {
+            rectangle = Rectangle new(0, 0, 10, 10)
+
+            Test assertRaises({ rectangle scale("a") })
+        }
+    }
+
+    Test describe("containsRect") {
+        Test it("returns true when the other rectangle is fully inside") {
+            outer = Rectangle new(0, 0, 100, 100)
+            inner = Rectangle new(10, 10, 20, 20)
+
+            Test assertTrue(outer containsRect(inner))
+        }
+
+        Test it("returns true when the rectangles are identical") {
+            rectangle = Rectangle new(10, 20, 30, 40)
+
+            Test assertTrue(rectangle containsRect(rectangle))
+        }
+
+        Test it("returns false when the other rectangle partially overlaps") {
+            rectangle = Rectangle new(0, 0, 50, 50)
+            partial = Rectangle new(40, 40, 20, 20)
+
+            Test assertFalse(rectangle containsRect(partial))
+        }
+
+        Test it("returns false when the other rectangle is completely outside") {
+            rectangle = Rectangle new(0, 0, 10, 10)
+            outside = Rectangle new(20, 20, 10, 10)
+
+            Test assertFalse(rectangle containsRect(outside))
+        }
+
+        Test it("raises an error if argument is not a rectangle") {
+            rectangle = Rectangle new(0, 0, 10, 10)
+
+            Test assertRaises({ rectangle containsRect("a") })
+            Test assertRaises({ rectangle containsRect(5) })
+        }
+    }
+
+    Test describe("union") {
+        Test it("returns a bounding box of two non-overlapping rectangles") {
+            a = Rectangle new(0, 0, 10, 10)
+            b = Rectangle new(20, 20, 10, 10)
+
+            result = a union(b)
+
+            Test assertEqual(result x, 0)
+            Test assertEqual(result y, 0)
+            Test assertEqual(result width, 30)
+            Test assertEqual(result height, 30)
+        }
+
+        Test it("returns a bounding box of two overlapping rectangles") {
+            a = Rectangle new(0, 0, 20, 20)
+            b = Rectangle new(10, 10, 20, 20)
+
+            result = a union(b)
+
+            Test assertEqual(result x, 0)
+            Test assertEqual(result y, 0)
+            Test assertEqual(result width, 30)
+            Test assertEqual(result height, 30)
+        }
+
+        Test it("returns the same rectangle when unioned with itself") {
+            rectangle = Rectangle new(5, 10, 20, 30)
+
+            Test assertEqual(rectangle union(rectangle), rectangle)
+        }
+
+        Test it("raises an error if argument is not a rectangle") {
+            rectangle = Rectangle new(0, 0, 10, 10)
+
+            Test assertRaises({ rectangle union("a") })
+            Test assertRaises({ rectangle union(5) })
+        }
+    }
+
+    Test describe("intersection") {
+        Test it("returns the overlapping region of two intersecting rectangles") {
+            a = Rectangle new(0, 0, 20, 20)
+            b = Rectangle new(10, 10, 20, 20)
+
+            result = a intersection(b)
+
+            Test assertEqual(result x, 10)
+            Test assertEqual(result y, 10)
+            Test assertEqual(result width, 10)
+            Test assertEqual(result height, 10)
+        }
+
+        Test it("returns nil for non-intersecting rectangles") {
+            a = Rectangle new(0, 0, 10, 10)
+            b = Rectangle new(20, 20, 10, 10)
+
+            Test assertEqual(a intersection(b), nil)
+        }
+
+        Test it("returns a zero-area rectangle when rectangles only touch at an edge") {
+            a = Rectangle new(0, 0, 10, 10)
+            b = Rectangle new(10, 0, 10, 10)
+
+            result = a intersection(b)
+
+            Test assertEqual(result x, 10)
+            Test assertEqual(result y, 0)
+            Test assertEqual(result width, 0)
+            Test assertEqual(result height, 10)
+        }
+
+        Test it("raises an error if argument is not a rectangle") {
+            rectangle = Rectangle new(0, 0, 10, 10)
+
+            Test assertRaises({ rectangle intersection("a") })
+            Test assertRaises({ rectangle intersection(5) })
+        }
+    }
+
     Test describe("equality") {
         Test it("checks equality of rectangles") {
             rectangle1 = Rectangle new(10, 20, 30, 40)
@@ -143,10 +376,12 @@ Test describe("Rectangle") {
         }
     }
 
-    Test it("formats its state as a string") {
+    Test describe("toString") {
+        Test it("formats its state as a string") {
         rectangle = Rectangle new(10, 20, 30, 40)
 
-        Test assertEqual(rectangle toString, "Rectangle(x: 10, y: 20, width: 30, height: 40)")
+            Test assertEqual(rectangle toString, "Rectangle(x: 10, y: 20, width: 30, height: 40)")
+        }
     }
 }
 

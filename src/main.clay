@@ -69,6 +69,82 @@ Rectangle = Object clone {
         !(x + width < other x || other x + other width < x || y + height < other y || other y + other height < y)
     }
 
+    // return true if the rectangle has zero or negative area
+    isEmpty() {
+        width <= 0 || height <= 0
+    }
+
+    // return the x coordinate of the center
+    centerX() {
+        x + width / 2
+    }
+
+    // return the y coordinate of the center
+    centerY() {
+        y + height / 2
+    }
+
+    // return the coordinates of the center as [centerX, centerY]
+    center() {
+        [centerX(), centerY()]
+    }
+
+    // expand (or shrink if negative) each side by dx horizontally and dy vertically
+    inflate(dx, dy) {
+        (dx type != "Number" || dy type != "Number") ifTrue { raise("Rectangle: Argument must be a Number") }
+
+        x -= dx
+        y -= dy
+        width += 2 * dx
+        height += 2 * dy
+
+        self
+    }
+
+    // scale the rectangle's dimensions by the given factor, keeping the top-left corner fixed
+    scale(factor) {
+        (factor type != "Number") ifTrue { raise("Rectangle: Argument must be a Number") }
+
+        width *= factor
+        height *= factor
+
+        self
+    }
+
+    // return true if this rectangle fully contains another rectangle
+    containsRect(other) {
+        (other type != "Rectangle") ifTrue { raise("Rectangle: Argument must be a Rectangle") }
+
+        other x >= x && other y >= y &&
+            other x + other width <= x + width &&
+            other y + other height <= y + height
+    }
+
+    // return the smallest rectangle that contains both this and another rectangle
+    union(other) {
+        (other type != "Rectangle") ifTrue { raise("Rectangle: Argument must be a Rectangle") }
+
+        rx  = (x < other x) ifTrue { x } ifFalse { other x }
+        ry  = (y < other y) ifTrue { y } ifFalse { other y }
+        rx2 = (x + width > other x + other width) ifTrue { x + width } ifFalse { other x + other width }
+        ry2 = (y + height > other y + other height) ifTrue { y + height } ifFalse { other y + other height }
+
+        Rectangle new(rx, ry, rx2 - rx, ry2 - ry)
+    }
+
+    // return the overlapping region of this and another rectangle, or nil if they don't intersect
+    intersection(other) {
+        (other type != "Rectangle") ifTrue { raise("Rectangle: Argument must be a Rectangle") }
+        intersects(other) ifFalse { return nil }
+
+        rx  = (x > other x) ifTrue { x } ifFalse { other x }
+        ry  = (y > other y) ifTrue { y } ifFalse { other y }
+        rx2 = (x + width < other x + other width) ifTrue { x + width } ifFalse { other x + other width }
+        ry2 = (y + height < other y + other height) ifTrue { y + height } ifFalse { other y + other height }
+
+        Rectangle new(rx, ry, rx2 - rx, ry2 - ry)
+    }
+
     // Equal to another rectangle with the same position and size; anything that is not
     // a rectangle (nil, a number, a Point, ...) is not equal. (!= is the opposite.)
     ==(other) {

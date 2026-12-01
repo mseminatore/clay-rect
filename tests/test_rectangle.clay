@@ -131,6 +131,18 @@ Test describe("Rectangle") {
         }
     }
 
+    Test describe("equality") {
+        Test it("checks equality of rectangles") {
+            rectangle1 = Rectangle new(10, 20, 30, 40)
+            rectangle2 = Rectangle new(10, 20, 30, 40)
+            rectangle3 = Rectangle new(0, 0, 10, 10)
+
+            Test assertTrue(rectangle1 == rectangle2)
+            Test assertFalse(rectangle1 == rectangle3)
+            Test assertFalse(rectangle1 == "not a rectangle")
+        }
+    }
+
     Test it("formats its state as a string") {
         rectangle = Rectangle new(10, 20, 30, 40)
 

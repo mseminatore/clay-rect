@@ -69,6 +69,13 @@ Rectangle = Object clone {
         !(x + width < other x || other x + other width < x || y + height < other y || other y + other height < y)
     }
 
+    // Equal to another rectangle with the same position and size; anything that is not
+    // a rectangle (nil, a number, a Point, ...) is not equal. (!= is the opposite.)
+    ==(other) {
+        (other type == "Rectangle") ifFalse { return false }
+        x == other x && y == other y && width == other width && height == other height
+    }
+
     // return a string representation of the rectangle
     toString() {
         "Rectangle(x: ${x}, y: ${y}, width: ${width}, height: ${height})"

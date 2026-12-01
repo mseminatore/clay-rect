@@ -1,0 +1,141 @@
+// Tests for the rectangle brick. Run them from the brick's directory:
+//   clay tests/test_rectangle.clay
+// (a brick can be imported by its own name from inside its own directory)
+// They use stdlib/test, which comes with Clay: `Test run` prints a summary
+// and exits with status 1 if any test failed.
+import("rectangle")
+import("stdlib/test")
+
+Test describe("Rectangle") {
+    Test it("initializes its position and dimensions") {
+        rectangle = Rectangle new(10, 20, 30, 40)
+
+        Test assertEqual(rectangle x, 10)
+        Test assertEqual(rectangle y, 20)
+        Test assertEqual(rectangle width, 30)
+        Test assertEqual(rectangle height, 40)
+    }
+
+    Test it("calculates its area") {
+        rectangle = Rectangle new(0, 0, 7, 5)
+
+        Test assertEqual(rectangle area, 35)
+    }
+
+    Test it("calculates its perimeter") {
+        rectangle = Rectangle new(0, 0, 7, 5)
+
+        Test assertEqual(rectangle perimeter, 24)
+    }
+
+    Test describe("move") {
+        Test it("raises an error if arguments are not numbers") {
+            rectangle = Rectangle new(0, 0, 10, 10)
+
+            Test assertRaises({ rectangle move("a", 5) })
+            Test assertRaises({ rectangle move(5, "b") })
+        }
+
+        Test it("moves by the given offsets") {
+            rectangle = Rectangle new(10, 20, 30, 40)
+
+            rectangle move(5, -7)
+
+            Test assertEqual(rectangle x, 15)
+            Test assertEqual(rectangle y, 13)
+            Test assertEqual(rectangle width, 30)
+            Test assertEqual(rectangle height, 40)
+        }
+    }
+
+    Test describe("contains") {
+        Test it("contains points inside and on its boundary") {
+            rectangle = Rectangle new(10, 20, 30, 40)
+
+            Test assertTrue(rectangle contains(20, 30))
+            Test assertTrue(rectangle contains(10, 20))
+            Test assertTrue(rectangle contains(40, 60))
+        }
+
+        Test it("does not contain points outside") {
+            rectangle = Rectangle new(10, 20, 30, 40)
+
+            Test assertFalse(rectangle contains(9, 30))
+            Test assertFalse(rectangle contains(41, 30))
+            Test assertFalse(rectangle contains(20, 19))
+            Test assertFalse(rectangle contains(20, 61))
+        }
+
+        Test it("raises an error if arguments are not numbers") {
+            rectangle = Rectangle new(0, 0, 10, 10)
+
+            Test assertRaises({ rectangle contains("a", 5) })
+            Test assertRaises({ rectangle contains(5, "b") })
+        }
+    }
+
+    Test describe("resize") {
+        Test it("resizes without changing position") {
+            rectangle = Rectangle new(10, 20, 30, 40)
+
+            rectangle resize(15, 25)
+
+            Test assertEqual(rectangle width, 15)
+            Test assertEqual(rectangle height, 25)
+            Test assertEqual(rectangle x, 10)
+            Test assertEqual(rectangle y, 20)
+        }
+
+        Test it("raises an error if arguments are not numbers") {
+            rectangle = Rectangle new(0, 0, 10, 10)
+
+            Test assertRaises({ rectangle resize("a", 5) })
+            Test assertRaises({ rectangle resize(5, "b") })
+        }
+    }
+
+    Test describe("intersects") {
+        Test it("detects intersecting rectangles") {
+            rectangle = Rectangle new(10, 10, 20, 20)
+            overlapping = Rectangle new(20, 20, 20, 20)
+            contained = Rectangle new(15, 15, 5, 5)
+
+            Test assertTrue(rectangle intersects(overlapping))
+            Test assertTrue(overlapping intersects(rectangle))
+            Test assertTrue(rectangle intersects(contained))
+        }
+
+        Test it("treats touching edges and corners as intersections") {
+            rectangle = Rectangle new(10, 10, 20, 20)
+            beside = Rectangle new(30, 15, 10, 10)
+            atCorner = Rectangle new(30, 30, 10, 10)
+
+            Test assertTrue(rectangle intersects(beside))
+            Test assertTrue(rectangle intersects(atCorner))
+        }
+
+        Test it("detects rectangles that do not intersect") {
+            rectangle = Rectangle new(10, 10, 20, 20)
+            separatedHorizontally = Rectangle new(31, 10, 5, 5)
+            separatedVertically = Rectangle new(10, 31, 5, 5)
+
+            Test assertFalse(rectangle intersects(separatedHorizontally))
+            Test assertFalse(rectangle intersects(separatedVertically))
+        }
+
+        Test it("raises an error if arguments are not rectangles") {
+            rectangle = Rectangle new(0, 0, 10, 10)
+
+            Test assertRaises({ rectangle intersects("a") })
+            Test assertRaises({ rectangle intersects(5) })
+        }
+    }
+
+    Test it("formats its state as a string") {
+        rectangle = Rectangle new(10, 20, 30, 40)
+
+        Test assertEqual(rectangle toString, "Rectangle(x: 10, y: 20, width: 30, height: 40)")
+    }
+}
+
+Test run

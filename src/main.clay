@@ -1,0 +1,76 @@
+// rectangle -- A basic rectangle object
+//
+// Usage:
+//  import("rectangle")
+//
+//  r = Rectangle new(0, 0, 100, 50)
+//  r width println   // 100
+//  r height println  // 50
+//
+// Every brick shares one set of top-level names with the program that imports
+// it, so keep yours few and distinctive: typically just the objects you provide.
+
+Rectangle = Object clone {
+    x = 0
+    y = 0
+    width = 0
+    height = 0
+
+    // initialize a new rectangle with the given position and size
+    init(x, y, width, height) {
+        self x = x
+        self y = y
+        self width = width
+        self height = height
+
+        self
+    }
+    
+    // return the area of the rectangle
+    area() { 
+        width * height 
+    }
+
+    // return the perimeter of the rectangle
+    perimeter() { 
+        2 * (width + height) 
+    }
+
+    // move the rectangle by the given offsets
+    move(dx, dy) {
+        (dx type != "Number" || dy type != "Number") ifTrue { raise("Rectangle: Argument must be a Number") }
+        
+        x += dx
+        y += dy
+        
+        self
+    }
+
+    // return true if this rectangle contains the given point
+    contains(px, py) {
+        (px type != "Number" || py type != "Number") ifTrue { raise("Rectangle: Argument must be a Number") }
+
+        x <= px && px <= x + width && y <= py && py <= y + height
+    }
+    
+    // resize the rectangle to the given width and height
+    resize(newWidth, newHeight) {
+        (newWidth type != "Number" || newHeight type != "Number") ifTrue { raise("Rectangle: Argument must be a Number") }
+
+        width = newWidth
+        height = newHeight
+        self
+    }
+
+    // return true if this rectangle intersects with another rectangle
+    intersects(other) {
+        (other type != "Rectangle") ifTrue { raise("Rectangle: Argument must be a Rectangle") }
+
+        !(x + width < other x || other x + other width < x || y + height < other y || other y + other height < y)
+    }
+
+    // return a string representation of the rectangle
+    toString() {
+        "Rectangle(x: ${x}, y: ${y}, width: ${width}, height: ${height})"
+    }
+}
